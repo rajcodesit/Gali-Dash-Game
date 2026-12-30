@@ -8,6 +8,6 @@
   #hud{font-weight:700}
   canvas{width:min(96vw,504px,57vh);aspect-ratio:21/25;border-radius:12px;touch-action:none}
   button{font:700 1rem system-ui;background:var(--btn);color:#14333a;border:0;border-radius:8px;padding:10px 24px;cursor:pointer}
-  #credit{position:fixed;top:calc(28px + env(safe-area-inset-top,0px));left:10vw;font-weight:700;font-size:1.25rem}
+  #credit{position:fixed;top:calc(28px + env(safe-area-inset-top,0px));left:10vw;font-weight:700;font-size:1.25rem;color: red}
   #copy{font-size:.8rem;opacity:.8;text-align:center}
   @media (max-width:900px){#credit{position:static;text-align:center;font-size:1rem}}
