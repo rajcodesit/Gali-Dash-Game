@@ -7,7 +7,9 @@ body{box-sizing:border-box;max-width:520px;margin:0 auto;display:flex;flex-direc
   background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
 :root{background:var(--bg)}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px}
-h1,#credit{margin:0;font-size:clamp(.9rem,4.5vw,1.2rem);font-weight:700;white-space:nowrap}
+h1,#credit{margin:0;font-weight:700;white-space:nowrap}
+h1{font-size:clamp(1.15rem,5.8vw,1.6rem)}
+#credit{font-size:clamp(.8rem,4vw,1.05rem)}
 #credit{color:var(--credit)}
 #stage{flex:1;min-height:0;position:relative}
 canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);touch-action:none}
