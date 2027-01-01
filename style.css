@@ -3,17 +3,22 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10262b;--ink:#e8f5f1;--credit:#7fd8c4;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10262b;--ink:#e8f5f1;--credit:#7fd8c4;color-scheme:dark}
 html,body{height:100%;margin:0}
-body{box-sizing:border-box;max-width:520px;margin:0 auto;padding:6px 8px;display:flex;flex-direction:column;gap:6px;
+body{box-sizing:border-box;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
   background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
 :root{background:var(--bg)}
-h1{margin:0;font-size:1.6rem;text-align:center}
-#credit{align-self:flex-start;color:var(--credit);font-weight:700;font-size:1rem}
-#help{margin:0;font-weight:700;text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px}
+h1,#credit{margin:0;font-size:clamp(.9rem,4.5vw,1.2rem);font-weight:700;white-space:nowrap}
+#credit{color:var(--credit)}
 #stage{flex:1;min-height:0;position:relative}
-canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);border-radius:12px;touch-action:none}
-#hud{position:absolute;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
-  background:var(--bg);padding:2px 10px;border-radius:8px;font-weight:700;font-size:.9rem}
+canvas{position:absolute;top:0;left:50%;transform:translateX(-50%);touch-action:none}
+#hud{position:absolute;top:8px;left:8px;white-space:nowrap;pointer-events:none;
+  background:var(--bg);padding:4px 10px;border-radius:8px;font-weight:700;font-size:.9rem}
 #hud:empty{display:none}
-#controls{display:flex;justify-content:center;gap:12px}
-button{font:700 1rem system-ui;background:var(--btn);color:#14333a;border:0;border-radius:8px;padding:10px 24px;cursor:pointer}
-#copy{font-size:.75rem;opacity:.8;text-align:center}
+button{font:700 1.1rem system-ui;background:var(--btn);color:#14333a;border:0;border-radius:8px;cursor:pointer}
+#mute{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;font-size:1.3rem;padding:0}
+#overlay{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:80%;
+  display:flex;flex-direction:column;align-items:center;gap:12px;pointer-events:none}
+#help{margin:0;padding:10px 14px;border-radius:8px;background:var(--bg);font-weight:700;text-align:center}
+#help[hidden]{display:none}
+#start{padding:14px 34px;pointer-events:auto}
+#copy{padding:6px 8px;font-size:.75rem;opacity:.8;text-align:center}
