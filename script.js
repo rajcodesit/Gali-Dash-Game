@@ -39,7 +39,6 @@ function label(text, px, py, color, size) {
 }
 const walls = ['#f28c8c', '#7ec8c0', '#f6c35b', '#b69ad9', '#8fbf6a'];
 const shops = ['चाय', 'मिठाई', 'KIRANA', 'मोबाइल', 'TAILOR'];
-const calls = ['Sabzi le lo!', 'Chai, garam chai!', 'PEEP PEEP!', 'Bhaiya, side!', 'Taaza phal!'];
 const goods = ['🍅', '🥭', '🍌', '🥻', '🏺', '🌶️'];
 
 function street() {
@@ -97,11 +96,6 @@ function draw() {
   g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, H - 52, 14, 8, 0, 0, 7); g.fill();
   g.save(); g.translate(x, H - 80 - lift); g.rotate(Math.PI / 2); // point up the road
   emoji('🛵', 0, 0, 50); g.restore();
-  const n = Math.floor(dist / 500);
-  if (running && dist % 500 < 260) {
-    const px = 140 + (n * 77) % 140;
-    box('#fff', px - 70, 60, 140, 24); label(calls[n % 5], px, 72, '#14333a', 14);
-  }
 }
 function update(dt) {
   speed += 6 * dt;            // gets faster over time
@@ -179,4 +173,3 @@ addEventListener('resize', () => {
   if (idle) draw();
 });
 reset(); fit(true); draw();
-
