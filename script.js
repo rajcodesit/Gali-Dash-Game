@@ -1,12 +1,28 @@
 const c = document.getElementById('c'), g = c.getContext('2d');
 const hud = document.getElementById('hud'), btn = document.getElementById('start');
+const help = document.getElementById('help'), stage = document.getElementById('stage');
 const icons = { cow: '🐄', auto: '🛺', dog: '🐕', cart: '🛒' };
 const stalls = { puchka: ['PUCHKA', '🥣'], vadapav: ['VADA PAV', '🍔'], chai: ['CHAI', '☕'] };
 const types = ['puchka', 'vadapav', 'chai', 'cow', 'auto', 'dog', 'cart', 'barricade', 'pothole'];
 const low = ['dog', 'barricade', 'pothole']; // these can be jumped
 let audio, muted = false, honk = 1, laneX,
-    lane, jump, items, coins, dist, speed, timer, last, running = false, best = 0;
+    lane, jump, items, coins, dist = 0, speed, timer, last, running = false, best = 0;
+let H = 500; // road height, changes to fill the screen
 try { best = Number(localStorage.getItem('galiBest')) || 0; } catch (e) {}
+
+// size the canvas to the free space; the height only changes between rides
+function fit(newHeight) {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  if (!w || !h) return;
+  if (newHeight) {
+    H = Math.max(500, Math.round(420 * h / w));
+    c.height = H;
+  }
+  const s = Math.min(w / 420, h / H);
+  c.style.width = 420 * s + 'px';
+  c.style.height = H * s + 'px';
+}
+function mod(n, m) { return ((n % m) + m) % m; }
 
 function reset() {
   lane = 1; laneX = 1; jump = 0; items = []; coins = 0; dist = 0; speed = 220; timer = 0;
@@ -27,22 +43,22 @@ const calls = ['Sabzi le lo!', 'Chai, garam chai!', 'PEEP PEEP!', 'Bhaiya, side!
 const goods = ['🍅', '🥭', '🍌', '🥻', '🏺', '🌶️'];
 
 function street() {
-  box('#565b60', 60, 0, 300, 500);                // road
-  for (let y = (dist % 60) - 60; y < 500; y += 60) {
+  box('#565b60', 60, 0, 300, H);                  // road
+  for (let y = (dist % 60) - 60; y < H; y += 60) {
     box('#e9e4d4', 158, y, 4, 30); box('#e9e4d4', 258, y, 4, 30);
   }
   // mud patches, pebbles and litter that move with the road
-  for (let i = 0; i < 70; i++) {
-    const px = 66 + (i * 137) % 285, y = (i * 89 + dist) % 540 - 20;
+  for (let i = 0; i < Math.round(H * 0.14); i++) {
+    const px = 66 + (i * 137) % 285, y = (i * 89 + dist) % (H + 40) - 20;
     if (i % 9 === 0) {
       g.fillStyle = 'rgba(121,85,50,.55)'; g.beginPath(); g.ellipse(px, y, 16, 9, i, 0, 7); g.fill();
     } else box(['#8a6a45', '#3d4145', '#a98f6a', '#6f5a40'][i % 4], px, y, 3 + i % 4, 3);
     if (i % 23 === 5) emoji(['🍂', '🥤'][i % 2], px, y, 14);
   }
-  box('rgba(150,110,65,.6)', 60, 0, 9, 500); box('rgba(150,110,65,.6)', 351, 0, 9, 500); // dusty edges
+  box('rgba(150,110,65,.6)', 60, 0, 9, H); box('rgba(150,110,65,.6)', 351, 0, 9, H); // dusty edges
   const first = Math.floor(dist / 100);
-  for (let n = first - 5; n <= first + 1; n++) {
-    const y = dist - n * 100, k = (n + 10) % 5;
+  for (let n = first - Math.ceil(H / 100); n <= first + 1; n++) {
+    const y = dist - n * 100, k = mod(n, 5);
     // houses and shops on the left
     box(walls[k], 0, y, 60, 98); box('#7a3f2a', 0, y, 60, 8);
     box('#2f5d73', 8, y + 16, 16, 16); box('#2f5d73', 36, y + 16, 16, 16);
@@ -52,8 +68,8 @@ function street() {
     // market stalls and people on the right
     box('#c99a6b', 360, y, 60, 100);
     box('#8a5a36', 364, y + 30, 52, 24);
-    emoji(goods[(n + 12) % 6], 377, y + 40, 20); emoji(goods[(n + 13) % 6], 401, y + 40, 20);
-    emoji(['🧍', '👳', '👩', '🧔'][(n + 8) % 4], 390, y + 78, 32);
+    emoji(goods[mod(n, 6)], 377, y + 40, 20); emoji(goods[mod(n + 1, 6)], 401, y + 40, 20);
+    emoji(['🧍', '👳', '👩', '🧔'][mod(n, 4)], 390, y + 78, 32);
   }
 }
 function stall(px, y, name, food) {
@@ -78,8 +94,8 @@ function draw() {
     else emoji(icons[it.type], px, it.y, it.type === 'dog' ? 38 : 52);
   }
   const x = 110 + laneX * 100, lift = Math.sin(jump / 0.6 * Math.PI) * 45;
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, 448, 14, 8, 0, 0, 7); g.fill();
-  g.save(); g.translate(x, 420 - lift); g.rotate(Math.PI / 2); // point up the road
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, H - 52, 14, 8, 0, 0, 7); g.fill();
+  g.save(); g.translate(x, H - 80 - lift); g.rotate(Math.PI / 2); // point up the road
   emoji('🛵', 0, 0, 50); g.restore();
   const n = Math.floor(dist / 500);
   if (running && dist % 500 < 260) {
@@ -102,11 +118,11 @@ function update(dt) {
   if (honk <= 0) { beep(300 + Math.random() * 250, 0.18); honk = 0.6 + Math.random() * 1.5; }
   for (const it of items) {
     it.y += speed * dt;
-    if (Math.abs(it.y - 420) > 30 || Math.abs(it.lane - laneX) > 0.5) continue;
+    if (Math.abs(it.y - (H - 80)) > 30 || Math.abs(it.lane - laneX) > 0.5) continue;
     if (it.type === 'coin') { coins++; it.gone = true; beep(900, 0.1); }
     else if (!(jump > 0 && low.includes(it.type))) running = false;
   }
-  items = items.filter(it => !it.gone && it.y < 540);
+  items = items.filter(it => !it.gone && it.y < H + 40);
 }
 function beep(freq, secs) {
   if (muted || !audio) return;
@@ -116,7 +132,7 @@ function beep(freq, secs) {
 }
 function score() { return Math.floor(dist / 20) + coins * 10; }
 function loop(now) {
-  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
   update(dt); draw();
   if (running) {
     hud.textContent = 'Score ' + score() + ', coins ' + coins;
@@ -130,7 +146,9 @@ function loop(now) {
 }
 function start() {
   try { audio = audio || new AudioContext(); audio.resume(); } catch (e) {}
-  reset(); running = true; btn.hidden = true; btn.blur();
+  help.hidden = true;   // instructions disappear, road gets their space
+  btn.hidden = true; btn.blur();
+  reset(); fit(true); running = true;
   last = performance.now(); requestAnimationFrame(loop);
 }
 function move(dir) {
@@ -155,4 +173,10 @@ c.addEventListener('pointerup', e => {
   if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 'left' : 'right');
   else if (dy < 20) move('up');
 });
-reset(); draw();
+addEventListener('resize', () => {
+  const idle = !running && dist === 0;
+  fit(idle);
+  if (idle) draw();
+});
+reset(); fit(true); draw();
+
