@@ -8,14 +8,16 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<h1>Gali Dash</h1>
-<div id="credit">Made by Rajdeep Singha</div>
-<p id="help">Arrows or swipe to steer, up or tap to jump</p>
+<header><h1>Gali Dash</h1><div id="credit">Made by Rajdeep Singha</div></header>
 <div id="stage">
   <canvas id="c" width="420" height="500" aria-label="Game road"></canvas>
   <div id="hud" aria-live="polite"></div>
+  <button id="mute" aria-label="Turn sound off">🔊</button>
+  <div id="overlay">
+    <p id="help">Arrows or swipe to steer, up or tap to jump</p>
+    <button id="start">Start ride</button>
+  </div>
 </div>
-<div id="controls"><button id="start">Start ride</button> <button id="mute">Sound on</button></div>
 <small id="copy">© 2026 Rajdeep Singha · Created on 29 December 2026</small>
 <script src="script.js"></script>
 </body>
