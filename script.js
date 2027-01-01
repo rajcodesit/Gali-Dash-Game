@@ -163,9 +163,6 @@ function start() {
   help.hidden = true;   // instructions disappear, road gets their space
   btn.hidden = true; btn.blur();
   reset(); running = true;
-  // hide the browser bars on phones that allow it
-  if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement)
-    document.documentElement.requestFullscreen?.()?.catch(() => {});
   last = performance.now(); requestAnimationFrame(loop);
 }
 function move(dir) {
