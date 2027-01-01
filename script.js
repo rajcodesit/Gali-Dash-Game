@@ -78,6 +78,26 @@ function stall(px, y, name, food) {
   emoji(food, px, y - 11, 18);
   box('#fff4d6', px - 32, y + 2, 64, 15); label(name, px, y + 10, '#a12622', 10);
 }
+// scooter seen from above, front pointing up the road
+function oval(color, px, py, rx, ry) {
+  g.fillStyle = color; g.beginPath(); g.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); g.fill();
+}
+function scooter(x, y) {
+  oval('#1d1d1f', x, y - 28, 5, 11);            // front tyre
+  oval('#1d1d1f', x, y + 27, 6, 11);            // rear tyre
+  oval('#e0a100', x, y - 19, 9, 11);            // front mudguard
+  oval('#ffc83d', x, y + 9, 13, 24);            // body
+  box('#333', x - 19, y - 16, 38, 4);           // handlebar
+  oval('#111', x - 19, y - 14, 4, 4); oval('#111', x + 19, y - 14, 4, 4); // grips
+  oval('#fff6c2', x, y - 22, 4, 3);             // headlight
+  oval('#1f6f8b', x, y + 2, 14, 9);             // rider's shoulders
+  box('#1f6f8b', x - 17, y - 13, 5, 16); box('#1f6f8b', x + 12, y - 13, 5, 16); // arms
+  oval('#d9443a', x, y - 1, 8, 8);              // helmet
+  oval('#fff', x, y - 5, 5, 2);                 // visor shine
+  box('#8a5a36', x - 12, y + 13, 24, 19);       // delivery box
+  box('#fff4d6', x - 2, y + 13, 4, 19);         // tape on the box
+  box('#ef5b45', x - 4, y + 33, 8, 3);          // tail light
+}
 function draw() {
   street();
   for (const it of items) {
@@ -93,9 +113,8 @@ function draw() {
     else emoji(icons[it.type], px, it.y, it.type === 'dog' ? 38 : 52);
   }
   const x = 110 + laneX * 100, lift = Math.sin(jump / 0.6 * Math.PI) * 45;
-  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, H - 52, 14, 8, 0, 0, 7); g.fill();
-  g.save(); g.translate(x, H - 80 - lift); g.rotate(Math.PI / 2); // point up the road
-  emoji('🛵', 0, 0, 50); g.restore();
+  g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, H - 74, 18, 36, 0, 0, 7); g.fill();
+  scooter(x, H - 80 - lift);
 }
 function update(dt) {
   speed += 6 * dt;            // gets faster over time
