@@ -10,17 +10,18 @@ let audio, muted = false, honk = 1, laneX,
 let H = 500; // road height, changes to fill the screen
 try { best = Number(localStorage.getItem('galiBest')) || 0; } catch (e) {}
 
-// size the canvas to the free space; the height only changes between rides
-function fit(newHeight) {
+// size the canvas to the free space
+function fit() {
   const w = stage.clientWidth, h = stage.clientHeight;
   if (!w || !h) return;
-  if (newHeight) {
-    H = Math.max(500, Math.round(420 * h / w));
-    c.height = H;
-  }
-  const s = Math.min(w / 420, h / H);
-  c.style.width = 420 * s + 'px';
-  c.style.height = H * s + 'px';
+  const old = H;
+  H = Math.max(500, Math.round(420 * h / w));
+  c.height = H;
+  // keep everything at the same distance from the scooter
+  if (items) items.forEach(it => it.y += H - old);
+  const sc = Math.min(w / 420, h / H);
+  c.style.width = 420 * sc + 'px';
+  c.style.height = H * sc + 'px';
 }
 function mod(n, m) { return ((n % m) + m) % m; }
 
@@ -161,7 +162,10 @@ function start() {
   try { audio = audio || new AudioContext(); audio.resume(); } catch (e) {}
   help.hidden = true;   // instructions disappear, road gets their space
   btn.hidden = true; btn.blur();
-  reset(); fit(true); running = true;
+  reset(); running = true;
+  // hide the browser bars on phones that allow it
+  if (matchMedia('(pointer: coarse)').matches && !document.fullscreenElement)
+    document.documentElement.requestFullscreen?.()?.catch(() => {});
   last = performance.now(); requestAnimationFrame(loop);
 }
 function move(dir) {
@@ -172,7 +176,8 @@ function move(dir) {
 }
 btn.onclick = start;
 document.getElementById('mute').onclick = e => {
-  muted = !muted; e.target.textContent = muted ? 'Sound off' : 'Sound on'; e.target.blur();
+  muted = !muted; e.target.textContent = muted ? '🔇' : '🔊';
+  e.target.setAttribute('aria-label', muted ? 'Turn sound on' : 'Turn sound off'); e.target.blur();
 };
 addEventListener('keydown', e => {
   const dir = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ' ': 'up' }[e.key];
@@ -186,9 +191,5 @@ c.addEventListener('pointerup', e => {
   if (Math.abs(dx) > 25 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 'left' : 'right');
   else if (dy < 20) move('up');
 });
-addEventListener('resize', () => {
-  const idle = !running && dist === 0;
-  fit(idle);
-  if (idle) draw();
-});
-reset(); fit(true); draw();
+addEventListener('resize', () => { fit(); draw(); });
+reset(); fit(); draw();
